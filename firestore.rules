@@ -1,0 +1,136 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidSignalRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.issueNumber is string &&
+             data.issueNumber.size() >= 1 &&
+             data.issueNumber.size() <= 40 &&
+             data.gameMode in ['WINGO_1M', 'WINGO_30S'] &&
+             data.predictedSize in ['BIG', 'SMALL'] &&
+             data.targetNumbers is list &&
+             data.targetNumbers.size() >= 1 &&
+             data.targetNumbers.size() <= 3 &&
+             data.targetNumbers[0] is int &&
+             data.targetNumbers[0] >= 0 &&
+             data.targetNumbers[0] <= 9 &&
+             data.confidence is int &&
+             data.confidence >= 0 &&
+             data.confidence <= 100 &&
+             data.patternSync is string &&
+             data.patternSync.size() >= 1 &&
+             data.patternSync.size() <= 100 &&
+             data.deltaScore is number &&
+             data.deltaScore >= -20.0 &&
+             data.deltaScore <= 20.0 &&
+             data.aiInsight is string &&
+             data.aiInsight.size() <= 1200 &&
+             (!('actualNumber' in data) || (data.actualNumber is int && data.actualNumber >= 0 && data.actualNumber <= 9)) &&
+             data.outcome in ['PENDING', 'WIN', 'JACKPOT', 'MISS'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    function isValidDrawRecord(data, userId) {
+      return data.userId is string &&
+             data.userId == userId &&
+             data.issueNumber is string &&
+             data.issueNumber.size() >= 1 &&
+             data.issueNumber.size() <= 40 &&
+             data.gameMode in ['WINGO_1M', 'WINGO_30S'] &&
+             data.digit is int &&
+             data.digit >= 0 &&
+             data.digit <= 9 &&
+             data.sizeLabel in ['BIG', 'SMALL'] &&
+             data.colorLabel in ['GREEN', 'RED', 'VIOLET'] &&
+             data.source in ['API_LIVE', 'MANUAL'] &&
+             data.createdAt is timestamp &&
+             data.createdAt <= request.time &&
+             data.updatedAt is timestamp &&
+             data.updatedAt <= request.time;
+    }
+
+    match /users/{userId}/signals/{signalId} {
+      allow get: if isOwner(userId) && isValidId(signalId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(signalId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'issueNumber', 'gameMode', 'predictedSize',
+                         'targetNumbers', 'confidence', 'patternSync', 'deltaScore',
+                         'aiInsight', 'outcome', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'issueNumber', 'gameMode', 'predictedSize',
+                         'targetNumbers', 'confidence', 'patternSync', 'deltaScore',
+                         'aiInsight', 'actualNumber', 'outcome', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidSignalRecord(incoming(), userId);
+
+      // Action-based update with terminal state locking (only PENDING signals can be resolved)
+      allow update: if isOwner(userId) &&
+                       isValidId(signalId) &&
+                       existing().outcome == 'PENDING' &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().issueNumber == existing().issueNumber &&
+                       incoming().gameMode == existing().gameMode &&
+                       isValidSignalRecord(incoming(), userId) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'actualNumber', 'outcome', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(signalId);
+    }
+
+    match /users/{userId}/draws/{drawId} {
+      allow get: if isOwner(userId) && isValidId(drawId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(drawId) &&
+                       incoming().keys().hasAll([
+                         'userId', 'issueNumber', 'gameMode', 'digit',
+                         'sizeLabel', 'colorLabel', 'source', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'issueNumber', 'gameMode', 'digit',
+                         'sizeLabel', 'colorLabel', 'source', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidDrawRecord(incoming(), userId);
+
+      allow update: if false;
+      allow delete: if isOwner(userId) && isValidId(drawId);
+    }
+  }
+}

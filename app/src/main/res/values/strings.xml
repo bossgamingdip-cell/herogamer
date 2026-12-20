@@ -1,0 +1,17 @@
+<resources>
+    <string name="app_name">Dragon Signal</string>
+    <string name="vip_panel_subtitle">VIP Pattern &amp; AI Signal Terminal</string>
+    <string name="sign_in_title">Dragon Signal VIP</string>
+    <string name="sign_in_subtitle">Connect your Google account to sync live Wingo 1M &amp; 30S AI signals, Zig-Zag pattern telemetry, and cloud prediction history.</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="tab_predictor">Predictor</string>
+    <string name="tab_patterns">Patterns</string>
+    <string name="tab_history">History</string>
+    <string name="tab_vip">VIP Hub</string>
+    <string name="telegram_channel_url">https://t.me/+qw7VkKn5lyxkOTc1</string>
+    <string name="join_telegram">Join VIP Telegram</string>
+    <string name="run_ai_signal">Run Dragon AI Signal</string>
+    <string name="sync_live_server">Sync Live Server</string>
+    <string name="manual_draw_entry">Record Draw</string>
+    <string name="error_no_draws">Connect to live server or record recent digits to run pattern analysis.</string>
+</resources>

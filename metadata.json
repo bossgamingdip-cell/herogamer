@@ -1,0 +1,6 @@
+{
+  "name": "Dragon Signal",
+  "description": "Golden-green VIP analytics suite with live Wingo draw history, Zig-Zag & Delta pattern sync, Gemini AI signal analysis, and Firebase cloud history.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

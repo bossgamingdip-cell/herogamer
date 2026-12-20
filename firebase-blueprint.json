@@ -1,0 +1,156 @@
+{
+  "entities": {
+    "SignalRecord": {
+      "title": "SignalRecord",
+      "description": "An AI & pattern-engine signal prediction saved to a user's VIP cloud history.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "issueNumber": {
+          "type": "string",
+          "description": "Draw period issue identifier"
+        },
+        "gameMode": {
+          "type": "string",
+          "enum": ["WINGO_1M", "WINGO_30S"],
+          "description": "Target Wingo interval mode"
+        },
+        "predictedSize": {
+          "type": "string",
+          "enum": ["BIG", "SMALL"],
+          "description": "Predicted size category (BIG 5-9 or SMALL 0-4)"
+        },
+        "targetNumbers": {
+          "type": "array",
+          "description": "Bounded list of 1 to 3 predicted target digits (0-9)"
+        },
+        "confidence": {
+          "type": "integer",
+          "description": "Signal confidence score from 0 to 100"
+        },
+        "patternSync": {
+          "type": "string",
+          "description": "Detected pattern synchronization label (e.g. ZIG-ZAG + DELTA PIVOT)"
+        },
+        "deltaScore": {
+          "type": "number",
+          "description": "Calculated Delta Method momentum score"
+        },
+        "aiInsight": {
+          "type": "string",
+          "description": "Gemini AI deep analysis summary"
+        },
+        "actualNumber": {
+          "type": "integer",
+          "description": "Optional resolved actual draw digit (0-9) once settled"
+        },
+        "outcome": {
+          "type": "string",
+          "enum": ["PENDING", "WIN", "JACKPOT", "MISS"],
+          "description": "Resolution status of the prediction"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "issueNumber",
+        "gameMode",
+        "predictedSize",
+        "targetNumbers",
+        "confidence",
+        "patternSync",
+        "deltaScore",
+        "aiInsight",
+        "outcome",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DrawRecord": {
+      "title": "DrawRecord",
+      "description": "A recorded Wingo draw result saved to the user's cloud history.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Authenticated owner UID matching request.auth.uid"
+        },
+        "issueNumber": {
+          "type": "string",
+          "description": "Draw period issue identifier"
+        },
+        "gameMode": {
+          "type": "string",
+          "enum": ["WINGO_1M", "WINGO_30S"],
+          "description": "Target Wingo interval mode"
+        },
+        "digit": {
+          "type": "integer",
+          "description": "Winning digit from 0 to 9"
+        },
+        "sizeLabel": {
+          "type": "string",
+          "enum": ["BIG", "SMALL"],
+          "description": "BIG (5-9) or SMALL (0-4)"
+        },
+        "colorLabel": {
+          "type": "string",
+          "enum": ["GREEN", "RED", "VIOLET"],
+          "description": "Associated color category"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["API_LIVE", "MANUAL"],
+          "description": "Origin of the draw record"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp (FieldValue.serverTimestamp())"
+        }
+      },
+      "required": [
+        "userId",
+        "issueNumber",
+        "gameMode",
+        "digit",
+        "sizeLabel",
+        "colorLabel",
+        "source",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/signals/{signalId}": {
+      "schema": {
+        "$ref": "#/entities/SignalRecord"
+      },
+      "description": "User-isolated AI and pattern prediction history."
+    },
+    "/users/{userId}/draws/{drawId}": {
+      "schema": {
+        "$ref": "#/entities/DrawRecord"
+      },
+      "description": "User-isolated saved Wingo draw snapshots for pattern analysis."
+    }
+  }
+}
